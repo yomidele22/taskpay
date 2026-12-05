@@ -38,7 +38,7 @@ testing tools and are not deployed as a service.
 1. Install **Node.js 22 LTS** or newer.
 2. In the `taskpay` folder: `npm install`
 3. Copy `.env.example` to `.env` and fill it in.
-4. `npm test` → `pass 45`, `fail 0` (database tests need `DATABASE_URL_TEST`)
+4. `npm test` → `pass 48`, `fail 0` (database tests need `DATABASE_URL_TEST`)
 5. `npm run dev` → http://localhost:3000
 
 ## Fake postbacks (second terminal, while `npm run dev` runs)
