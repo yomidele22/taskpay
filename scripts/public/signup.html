@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create account · TaskPay</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="topbar"><a class="brand" href="/">TaskPay</a></div>
+  <div class="wrap">
+    <div class="card">
+      <h1>Create your account</h1>
+      <p class="sub">Free to join. No fees, ever.</p>
+      <div id="msg" class="msg" role="alert"></div>
+      <form id="form" novalidate>
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" required>
+
+        <label for="password">Password</label>
+        <div class="pw">
+          <input id="password" type="password" autocomplete="new-password" minlength="8" required>
+          <button type="button">Show</button>
+        </div>
+        <p class="note">At least 8 characters.</p>
+
+        <label for="ref">Referral code <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+        <input id="ref" type="text" autocomplete="off" maxlength="12">
+
+        <label class="check">
+          <input id="agree" type="checkbox">
+          <span>I agree to the <a href="/terms.html" target="_blank">Terms</a> and
+            <a href="/privacy.html" target="_blank">Privacy Policy</a>.</span>
+        </label>
+
+        <button class="btn" type="submit">Create account</button>
+      </form>
+    </div>
+    <p class="foot">Already have an account? <a href="/login.html">Log in</a></p>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    TP.wirePasswordToggles();
+    TP.me().then((u) => { if (u) location.replace('/dashboard.html'); });
+
+    const msg = document.getElementById('msg');
+    const ref = TP.param('ref');
+    if (ref) document.getElementById('ref').value = ref;
+
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const button = e.target.querySelector('button[type=submit]');
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      if (!email) return TP.show(msg, 'Please enter your email.');
+      if (password.length < 8) return TP.show(msg, 'Password must be at least 8 characters.');
+      if (!document.getElementById('agree').checked) return TP.show(msg, 'Please agree to the Terms and Privacy Policy.');
+
+      TP.busy(button, true, 'Creating account…');
+      try {
+        await TP.api('/api/auth/signup', {
+          email, password,
+          referralCode: document.getElementById('ref').value.trim(),
+          deviceId: TP.deviceId(),
+        });
+        location.href = '/dashboard.html?new=1';
+      } catch (err) {
+        TP.show(msg, err.message);
+        TP.busy(button, false);
+      }
+    });
+  </script>
+</body>
+</html>

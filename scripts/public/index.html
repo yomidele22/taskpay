@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TaskPay: earn naira for simple tasks</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>TaskPay</h1>
+      <p class="sub">Complete surveys and simple tasks, earn naira, withdraw to your Nigerian bank account.</p>
+    </div>
+    <div class="card">
+      <ol class="steps">
+        <li>Create a free account. No fees, ever.</li>
+        <li>Pick a survey or task and complete it honestly.</li>
+        <li>Your earnings unlock after a short 3-day check.</li>
+        <li>Withdraw to your bank.</li>
+      </ol>
+      <a class="btn" href="/signup.html">Create free account</a>
+      <a class="btn secondary" href="/login.html">Log in</a>
+    </div>
+  </div>
+  <script src="/js/app.js"></script>
+  <script>
+    // Already logged in? Go straight to the dashboard.
+    TP.me().then((u) => { if (u) location.replace('/dashboard.html'); });
+  </script>
+</body>
+</html>

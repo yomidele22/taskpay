@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choose a new password · TaskPay</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="topbar"><a class="brand" href="/">TaskPay</a></div>
+  <div class="wrap">
+    <div class="card">
+      <h1>Choose a new password</h1>
+      <p class="sub">You'll be logged out on all devices.</p>
+      <div id="msg" class="msg" role="alert"></div>
+      <form id="form" novalidate>
+        <label for="password">New password</label>
+        <div class="pw">
+          <input id="password" type="password" autocomplete="new-password" minlength="8" required>
+          <button type="button">Show</button>
+        </div>
+        <p class="note">At least 8 characters.</p>
+        <button class="btn" type="submit">Save new password</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    TP.wirePasswordToggles();
+    const msg = document.getElementById('msg');
+    const token = TP.param('token');
+    if (!token) TP.show(msg, 'This link is incomplete. Please open the link from your email again.');
+
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const button = e.target.querySelector('button[type=submit]');
+      const password = document.getElementById('password').value;
+      if (password.length < 8) return TP.show(msg, 'Password must be at least 8 characters.');
+      TP.busy(button, true, 'Saving…');
+      try {
+        await TP.api('/api/auth/reset-password', { token, password });
+        location.href = '/login.html?reset=1';
+      } catch (err) {
+        TP.show(msg, err.message);
+        TP.busy(button, false);
+      }
+    });
+  </script>
+</body>
+</html>

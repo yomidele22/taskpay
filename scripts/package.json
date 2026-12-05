@@ -1,0 +1,20 @@
+{
+  "name": "taskpay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Task-rewards website for Nigerian users",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "dev": "node --watch --env-file-if-exists=.env src/index.js",
+    "test": "node --env-file-if-exists=.env --test \"tests/*.test.js\"",
+    "fake-postback": "node --env-file-if-exists=.env scripts/fake-postback.js",
+    "create-test-user": "node --env-file-if-exists=.env scripts/create-test-user.js"
+  },
+  "engines": {
+    "node": ">=22.9"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}

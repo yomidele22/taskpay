@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · TaskPay</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <a class="brand" href="/dashboard.html">TaskPay</a>
+    <button id="logout" class="link-btn">Log out</button>
+  </div>
+  <div class="wrap" id="app" hidden>
+    <div id="msg" class="msg" role="status"></div>
+
+    <div id="verify" class="msg warn" hidden>
+      Please confirm your email. We sent a link to <strong id="verify-email"></strong>.<br>
+      <button id="resend" class="btn small secondary">Resend email</button>
+    </div>
+
+    <div class="balances">
+      <div class="bal main">
+        <div class="label">Available</div>
+        <div class="amount" id="available">₦0.00</div>
+      </div>
+      <div class="bal">
+        <div class="label">On hold</div>
+        <div class="amount" id="pending">₦0.00</div>
+      </div>
+    </div>
+    <p class="note">New earnings stay on hold for 3 days while the task company checks them, then move to Available.</p>
+
+    <a class="btn" href="#" aria-disabled="true" onclick="return false" style="opacity:.6">Start earning (coming next)</a>
+
+    <div class="card" style="margin-top:16px">
+      <strong>Invite friends</strong>
+      <p class="note" style="margin-top:4px">When a friend you invite completes real tasks in their first 30 days, you earn a small bonus. No payment needed to join, ever.</p>
+      <div class="copyrow" style="margin-top:10px">
+        <input id="reflink" type="text" readonly>
+        <button id="copy" class="btn">Copy</button>
+      </div>
+    </div>
+
+    <p class="foot" id="who"></p>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    const msg = document.getElementById('msg');
+
+    async function load() {
+      const u = await TP.me();
+      if (!u) return location.replace('/login.html');
+      document.getElementById('app').hidden = false;
+      document.getElementById('available').textContent = u.balance.available;
+      document.getElementById('pending').textContent = u.balance.pending;
+      document.getElementById('reflink').value = `${location.origin}/signup.html?ref=${u.referralCode}`;
+      document.getElementById('who').textContent = `Logged in as ${u.email}`;
+      if (u.emailVerificationRequired && !u.emailVerified) {
+        document.getElementById('verify').hidden = false;
+        document.getElementById('verify-email').textContent = u.email;
+      }
+      if (TP.param('verified') === '1') TP.show(msg, 'Email confirmed. Thank you!', 'ok');
+      else if (TP.param('new') === '1') TP.show(msg, 'Welcome to TaskPay! Your account is ready.', 'ok');
+    }
+
+    document.getElementById('resend').addEventListener('click', async (e) => {
+      TP.busy(e.target, true, 'Sending…');
+      try {
+        await TP.api('/api/auth/resend-verification', {});
+        TP.show(msg, 'Sent! Check your inbox and spam folder.', 'ok');
+      } catch (err) { TP.show(msg, err.message); }
+      TP.busy(e.target, false);
+    });
+
+    document.getElementById('copy').addEventListener('click', async () => {
+      const input = document.getElementById('reflink');
+      try { await navigator.clipboard.writeText(input.value); }
+      catch (e) { input.select(); document.execCommand('copy'); }
+      TP.show(msg, 'Invite link copied.', 'ok');
+    });
+
+    document.getElementById('logout').addEventListener('click', async () => {
+      try { await TP.api('/api/auth/logout', {}); } catch (e) { /* ignore */ }
+      location.replace('/login.html');
+    });
+
+    load();
+  </script>
+</body>
+</html>

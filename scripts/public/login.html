@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in · TaskPay</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="topbar"><a class="brand" href="/">TaskPay</a></div>
+  <div class="wrap">
+    <div class="card">
+      <h1>Welcome back</h1>
+      <p class="sub">Log in to continue earning.</p>
+      <div id="msg" class="msg" role="alert"></div>
+      <form id="form" novalidate>
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" required>
+
+        <label for="password">Password</label>
+        <div class="pw">
+          <input id="password" type="password" autocomplete="current-password" required>
+          <button type="button">Show</button>
+        </div>
+        <p class="note"><a href="/forgot.html">Forgot password?</a></p>
+
+        <button class="btn" type="submit">Log in</button>
+      </form>
+    </div>
+    <p class="foot">New here? <a href="/signup.html">Create a free account</a></p>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    TP.wirePasswordToggles();
+    TP.me().then((u) => { if (u) location.replace('/dashboard.html'); });
+
+    const msg = document.getElementById('msg');
+    if (TP.param('reset') === '1') TP.show(msg, 'Password changed. Please log in with your new password.', 'ok');
+    if (TP.param('verify') === 'failed') TP.show(msg, 'That confirmation link is invalid or expired. Log in and tap "Resend email".', 'warn');
+
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const button = e.target.querySelector('button[type=submit]');
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      if (!email || !password) return TP.show(msg, 'Please enter your email and password.');
+
+      TP.busy(button, true, 'Logging in…');
+      try {
+        await TP.api('/api/auth/login', { email, password, deviceId: TP.deviceId() });
+        location.href = '/dashboard.html';
+      } catch (err) {
+        TP.show(msg, err.message);
+        TP.busy(button, false);
+      }
+    });
+  </script>
+</body>
+</html>
