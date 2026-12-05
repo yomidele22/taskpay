@@ -10,7 +10,8 @@ You need: the project folder with a working `.env`, a free GitHub account, and a
 
 ## 2. Import it into Vercel
 1. vercel.com → **Add New → Project** → choose the `taskpay` repo → **Import**.
-2. Leave Framework / Build settings as they are (Vercel detects Express by itself).
+2. Leave Framework / Build settings as they are. `vercel.json` in the project tells Vercel there is one
+   service called `app` (the Express app in `src/index.js`) and sends every address to it.
 3. Open **Environment Variables** and add every line from your `.env` **except** `PORT` and `DATABASE_URL_TEST`.
    - Set `BASE_URL` to your Vercel address, e.g. `https://taskpay-xyz.vercel.app` (no slash at the end). You can fix it after the first deploy.
 4. Click **Deploy** and wait about a minute.
@@ -34,5 +35,8 @@ Change files → GitHub Desktop → Commit → **Push origin**. Vercel redeploys
 If you change Environment Variables in Vercel, click **Deployments → ⋯ → Redeploy** so they take effect.
 
 ## Notes
+- `vercel.json` uses Vercel **Services** (a Beta feature). If a deploy ever fails with an error about
+  `services`, delete `vercel.json`, push again, and Vercel will deploy the same app without it.
+  To add another service later (e.g. a separate worker), add it under `services` in that file.
 - Vercel's free Hobby plan is for non-commercial use only. Move to Pro before you launch to the public.
 - Vercel gives you HTTPS automatically (the padlock), including on a custom domain.

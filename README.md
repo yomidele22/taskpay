@@ -5,6 +5,10 @@ the networks pay TaskPay, and TaskPay credits users 60% in naira (kobo), held 3 
 withdrawable to Nigerian bank accounts via Paystack.
 Stack: Node.js + Express on **Vercel**, Postgres on **Supabase**, **Paystack**, **Brevo**.
 
+## Vercel
+`vercel.json` defines one public service, `app` (this Express app), with a catch-all route. `scripts/` are local
+testing tools and are not deployed as a service.
+
 ## Guides
 - `docs/DEPLOY.md`: put it online (GitHub + Vercel)
 - `docs/NETWORKS.md`: apply to CPX Research + AdGate Media and connect postbacks
