@@ -4,6 +4,7 @@ const config = require('../config');
 const auth = require('../services/auth');
 const rateLimit = require('../services/rateLimit');
 const email = require('../services/email');
+const vpn = require('../services/vpn');
 const { setSessionCookie, clearSessionCookie, sessionToken, requireUser } = require('../middleware/auth');
 const { asyncRoute } = require('../middleware/security');
 
@@ -29,6 +30,10 @@ async function sendVerification(req, to, token) {
 // Many Nigerian mobile users share one IP, so the IP limit is generous.
 router.post('/signup', handle(async (req, res) => {
   if (!(await rateLimit.allow(`signup:ip:${req.ip}`, 20, 3600))) return tooMany(res);
+  const check = await vpn.checkIp(req.ip);
+  if (check.blocked) {
+    return res.status(403).json({ error: 'Please turn off your VPN or proxy, then try again.' });
+  }
   const { email: e, password, referralCode, deviceId } = req.body || {};
   const result = await auth.signup({
     email: e, password, referralCode, deviceId, ip: req.ip, userAgent: req.get('user-agent'),

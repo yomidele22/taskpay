@@ -14,8 +14,16 @@ const ledger = require('./ledger');
 const networks = require('../networks');
 const { PostbackError } = require('../networks/util');
 
+// Never store secrets (AdGate's ?key=...) in the log.
+function safeQuery(query) {
+  const copy = { ...(query || {}) };
+  if ('key' in copy) copy.key = '[hidden]';
+  return copy;
+}
+
 async function log(entry) {
   // Logged outside the money transaction, so it is saved even if that fails.
+  entry = { ...entry, query: safeQuery(entry.query) };
   try {
     await db.query(
       `INSERT INTO postback_log (network_id, ip, method, query, signature_ok, result)

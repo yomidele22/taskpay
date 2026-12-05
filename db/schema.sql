@@ -239,13 +239,28 @@ CREATE TABLE rate_limit_hits (
 CREATE INDEX rate_limit_hits_bucket_idx ON rate_limit_hits(bucket, created_at);
 
 -- ---------------------------------------------------------------------
+-- 6c. ADMIN ACTIONS LOG (who approved, rejected, banned, adjusted, changed)
+-- ---------------------------------------------------------------------
+CREATE TABLE admin_actions (
+  id           BIGSERIAL PRIMARY KEY,
+  admin_id     BIGINT NOT NULL REFERENCES users(id),
+  action       TEXT   NOT NULL,
+  target_type  TEXT,
+  target_id    TEXT,
+  details      JSONB,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX admin_actions_created_idx ON admin_actions(created_at DESC);
+
+-- ---------------------------------------------------------------------
 -- 7. STARTING DATA
 -- ---------------------------------------------------------------------
 INSERT INTO app_settings (key, value) VALUES
   ('fx_kobo_per_usd',          '150000'),  -- ₦1,500 per $1 — UPDATE to today's rate
   ('min_withdrawal_kobo',      '100000'),  -- ₦1,000 minimum withdrawal
   ('referral_bonus_bps',       '500'),     -- referrer gets 5% of the referred user's reward, paid from YOUR share
-  ('referral_bonus_max_days',  '30');      -- ...only for the referred user's first 30 days
+  ('referral_bonus_max_days',  '30'),     -- ...only for the referred user's first 30 days
+  ('withdrawals_enabled',      'true');    -- admin "off switch" for withdrawals
 
 INSERT INTO networks (slug, name) VALUES
   ('cpx',    'CPX Research'),

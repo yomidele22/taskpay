@@ -1,50 +1,50 @@
 # TaskPay
 
-Task-rewards site: users complete offers/surveys, networks pay us, we credit
-users 60% in naira (kobo), held for 3 days, then withdrawable.
-Stack: Node.js + Express on **Vercel**, Postgres on **Supabase**, Paystack.
+Task-rewards site for Nigerian users: people complete surveys and offers from task networks,
+the networks pay TaskPay, and TaskPay credits users 60% in naira (kobo), held 3 days, then
+withdrawable to Nigerian bank accounts via Paystack.
+Stack: Node.js + Express on **Vercel**, Postgres on **Supabase**, **Paystack**, **Brevo**.
 
-## Built so far
-- `db/schema.sql`: all tables (ledger, withdrawals, networks, users)
-- `db/supabase-security.sql`: blocks Supabase's public API from every table
-- `db/1-setup.sql`: run once in Supabase (schema + security together)
-- `db/2-check.sql`: confirms setup worked
-- `db/3-reset-DEV-ONLY.sql`: wipes everything (development only)
-- `db/4-add-auth.sql`: adds the rate-limit table (only if you ran an older 1-setup.sql)
-- `src/services/ledger.js`: credit, reverse, balance (the ONLY place money moves)
+## Guides
+- `docs/DEPLOY.md`: put it online (GitHub + Vercel)
+- `docs/NETWORKS.md`: apply to CPX Research + AdGate Media and connect postbacks
+- `docs/LAUNCH-CHECKLIST.md`: CAC, NDPA privacy, HTTPS, Paystack test mode, security
+
+## Database files (`db/`): run in Supabase → SQL Editor
+| File | When |
+|---|---|
+| `1-setup.sql` | Fresh database: everything in one go |
+| `2-check.sql` | Any time: every column should say **true** |
+| `3-reset-DEV-ONLY.sql` | **Deletes everything.** Only to wipe test data before launch |
+| `4-add-auth.sql` | Only if you ran an older `1-setup.sql` (adds rate limits) |
+| `5-add-payouts.sql` | Only if you ran an older `1-setup.sql` (adds admin log + withdrawals switch) |
+| `6-make-me-admin.sql` | After signing up: makes your account admin |
+
+## What's in the code
+- `src/services/ledger.js`: every money movement (credit, reversal, balance). Balance = sum of rows.
 - `src/networks/`: CPX + AdGate signature checks and postback reading
-- `src/services/postback.js`: `/postback/cpx` and `/postback/adgate`
-- `src/services/auth.js` + `src/routes/auth.js`: signup, login, logout, email verify, password reset
-- `public/`: home, signup, login, forgot, reset, dashboard pages
-- `src/index.js`: the app (runs locally, and Vercel picks it up automatically)
-- `tests/`: automatic checks
+- `src/services/postback.js`: `/postback/cpx`, `/postback/adgate`
+- `src/services/auth.js`: signup, login, sessions, email verify, password reset
+- `src/services/payouts.js` + `paystack.js`: bank accounts, withdrawals (row-locked), admin approval, Paystack transfers, webhooks
+- `src/services/admin.js`: admin dashboard numbers and controls
+- `src/services/vpn.js`: VPN/proxy check (proxycheck.io)
+- `public/`: pages: home, signup, login, forgot, reset, dashboard, earn, withdraw, admin, privacy, terms
 
-## 1. Database (Supabase)
-1. Create a new project named `taskpay`. Save the database password somewhere safe.
-2. SQL Editor → New query → paste `db/1-setup.sql` → Run.
-3. New query → paste `db/2-check.sql` → Run → every column says true.
-4. Connect (top bar) → copy the **Transaction pooler** string into `.env`
-   as `DATABASE_URL` and `DATABASE_URL_TEST` (put your real password in it).
+## Run on your computer
+1. Install **Node.js 22 LTS** or newer.
+2. In the `taskpay` folder: `npm install`
+3. Copy `.env.example` to `.env` and fill it in.
+4. `npm test` → `pass 45`, `fail 0` (database tests need `DATABASE_URL_TEST`)
+5. `npm run dev` → http://localhost:3000
 
-## 2. Run on your computer
-1. Install **Node.js 22 LTS** (or newer) from nodejs.org.
-2. Open this folder in VS Code → Terminal → New Terminal.
-3. `npm install`
-4. Copy `.env.example` to `.env` and fill it in.
-5. `npm test` should show `pass 29`.
-6. `npm run dev` → open http://localhost:3000/health → `{"ok":true}`
-
-## 3. Fake postbacks (second terminal, while `npm run dev` runs)
+## Fake postbacks (second terminal, while `npm run dev` runs)
 ```
 npm run create-test-user
-npm run fake-postback -- cpx credit 1 TEST-001 0.80
-npm run fake-postback -- cpx credit 1 TEST-001 0.80     (same again: "duplicate")
-npm run fake-postback -- cpx reverse 1 TEST-001 0.80    (money taken back)
+npm run fake-postback -- cpx credit ID TEST-001 0.80
+npm run fake-postback -- cpx reverse ID TEST-001 0.80
 ```
 
-## 4. Put it online (Vercel)
-1. Upload this folder to a **private** GitHub repo (`.env` is ignored automatically).
-2. vercel.com/new → import the repo. No build settings needed.
-3. Settings → Environment Variables → add everything from your `.env`
-   except `PORT`, `BASE_URL` and `DATABASE_URL_TEST`.
-4. Deploy, then open `https://YOUR-APP.vercel.app/health`.
+## Rules this code follows
+- Money is whole numbers (kobo) and never decimals. Every movement is a ledger row; rows are never edited.
+- No pay-to-join, no activation fees, no multi-level referrals. Referral bonus: small, one level, paid from TaskPay's share, only for the friend's real tasks in their first 30 days.
+- One account per device, one bank account per user, 3-day hold, manual withdrawal review.

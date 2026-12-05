@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin · TaskPay</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .wrap.wide { max-width: 1000px; }
+    .topbar.wide { max-width: 1000px; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; }
+    .tabs button { border: 1px solid var(--line); background: #fff; padding: 8px 14px; border-radius: 99px; font: inherit; cursor: pointer; white-space: nowrap; }
+    .tabs button.on { background: var(--green); color: #fff; border-color: var(--green); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+    .stat .label { font-size: 0.78rem; color: var(--muted); }
+    .stat .v { font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .stat.hi { border-color: var(--green); background: var(--green-soft); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: #fff; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+    td.actions { white-space: nowrap; }
+    td.actions button { margin: 0 4px 4px 0; }
+    .mini { padding: 5px 10px; font-size: 0.8rem; border-radius: 8px; border: 1px solid var(--green); background: #fff; color: var(--green); cursor: pointer; }
+    .mini.go { background: var(--green); color: #fff; }
+    .mini.bad { border-color: var(--red); color: var(--red); }
+    .flag { color: var(--red); font-size: 0.8rem; display: block; }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+    td .muted { display: block; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .row select, .row input { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; }
+    section[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="topbar wide">
+    <a class="brand" href="/admin.html">TaskPay Admin</a>
+    <a href="/dashboard.html" class="link-btn">My dashboard</a>
+  </div>
+  <div class="wrap wide" id="app" hidden>
+    <div id="msg" class="msg" role="status"></div>
+    <div class="tabs" id="tabs">
+      <button data-tab="overview" class="on">Overview</button>
+      <button data-tab="withdrawals">Withdrawals</button>
+      <button data-tab="users">Users</button>
+      <button data-tab="postbacks">Postbacks</button>
+      <button data-tab="settings">Settings</button>
+      <button data-tab="log">Activity log</button>
+    </div>
+
+    <section id="overview">
+      <div class="row" style="margin-bottom:12px">
+        <label for="period" style="margin:0">Period</label>
+        <select id="period"><option value="1">Today (24h)</option><option value="7">7 days</option><option value="30" selected>30 days</option><option value="">All time</option></select>
+      </div>
+      <div class="grid" id="stats"></div>
+      <h3>By network</h3>
+      <div class="tablewrap"><table id="netTable"></table></div>
+      <p class="note">"Owed to users" is money in users' balances that you must be able to pay. Keep at least that much in your Paystack balance.</p>
+    </section>
+
+    <section id="withdrawals" hidden>
+      <div class="row" style="margin-bottom:12px">
+        <select id="wStatus"><option value="open">Open (to review)</option><option value="paid">Paid</option><option value="failed">Failed</option><option value="rejected">Rejected</option></select>
+        <button class="mini" id="wReload">Reload</button>
+      </div>
+      <div class="tablewrap"><table id="wTable"></table></div>
+      <p class="note">Before approving: check the account name looks real, flags are clear, and the user has real task history. Approve sends money via Paystack immediately.</p>
+    </section>
+
+    <section id="users" hidden>
+      <div class="row" style="margin-bottom:12px">
+        <input id="uSearch" placeholder="Search email or user ID">
+        <button class="mini go" id="uGo">Search</button>
+      </div>
+      <div class="tablewrap"><table id="uTable"></table></div>
+    </section>
+
+    <section id="postbacks" hidden>
+      <div class="row" style="margin-bottom:12px"><button class="mini" id="pReload">Reload</button></div>
+      <div class="tablewrap"><table id="pTable"></table></div>
+    </section>
+
+    <section id="settings" hidden>
+      <div class="card" id="setCard"></div>
+      <div class="card" id="netCard"></div>
+    </section>
+
+    <section id="log" hidden>
+      <div class="tablewrap"><table id="lTable"></table></div>
+    </section>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const msg = $('msg');
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const naira = (k) => {
+      const v = BigInt(k || 0); const neg = v < 0n; const a = neg ? -v : v;
+      return `${neg ? '-' : ''}₦${(a / 100n).toLocaleString('en-NG')}.${String(a % 100n).padStart(2, '0')}`;
+    };
+    const when = (d) => d ? new Date(d).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+    const usd = (micros) => `$${(Number(micros || 0) / 1e6).toFixed(2)}`;
+
+    // ---- tabs ----
+    const loaders = {};
+    $('tabs').addEventListener('click', (e) => {
+      const t = e.target.dataset.tab; if (!t) return;
+      document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+      document.querySelectorAll('section').forEach((s) => { s.hidden = s.id !== t; });
+      TP.show(msg, ''); loaders[t] && loaders[t]();
+    });
+    async function run(fn) { try { await fn(); } catch (err) { TP.show(msg, err.message); } }
+
+    // ---- overview ----
+    loaders.overview = () => run(async () => {
+      const days = $('period').value;
+      const s = await TP.api(`/api/admin/summary${days ? `?days=${days}` : ''}`);
+      const cards = [
+        ['Network earnings', s.networkEarningsKobo], ['Paid to users (tasks)', s.userEarningsKobo],
+        ['Referral bonuses', s.referralBonusKobo], ['Your margin', s.marginKobo, true],
+        ['Withdrawn (paid)', s.paidOut.kobo, false, `${s.paidOut.count} payouts`],
+        ['Open withdrawals', s.openWithdrawals.kobo, false, `${s.openWithdrawals.count} waiting`],
+        ['Owed to users (available)', s.owedToUsers.availableKobo], ['Owed to users (on hold)', s.owedToUsers.onHoldKobo],
+      ];
+      $('stats').innerHTML = cards.map(([l, v, hi, sub]) =>
+        `<div class="stat${hi ? ' hi' : ''}"><div class="label">${esc(l)}</div><div class="v">${naira(v)}</div>${sub ? `<div class="muted">${esc(sub)}</div>` : ''}</div>`).join('')
+        + `<div class="stat"><div class="label">Users</div><div class="v">${s.users.total}</div><div class="muted">${s.users.newInPeriod} new in period</div></div>`;
+      $('netTable').innerHTML = `<tr><th>Network</th><th class="num">Tasks</th><th class="num">Reversed</th><th class="num">USD earned</th><th class="num">Earned (₦)</th><th class="num">To users</th><th class="num">Margin</th></tr>`
+        + s.networks.map((n) => `<tr><td>${esc(n.name)}</td><td class="num">${n.tasks}</td><td class="num">${n.reversed}</td><td class="num">${usd(n.revenueUsdMicros)}</td><td class="num">${naira(n.grossKobo)}</td><td class="num">${naira(n.userKobo)}</td><td class="num">${naira(n.marginKobo)}</td></tr>`).join('');
+    });
+    $('period').addEventListener('change', loaders.overview);
+
+    // ---- withdrawals ----
+    loaders.withdrawals = () => run(async () => {
+      const { withdrawals } = await TP.api(`/api/admin/withdrawals?status=${$('wStatus').value}`);
+      $('wTable').innerHTML = `<tr><th>#</th><th>User</th><th class="num">Amount</th><th>Bank</th><th>Status</th><th>Actions</th></tr>`
+        + (withdrawals.length ? withdrawals.map((w) => `<tr>
+          <td>${w.id}<span class="muted">${when(w.created_at)}</span></td>
+          <td>${esc(w.email)}<span class="muted">ID ${w.user_id}</span>
+            ${Number(w.shared_device_links) ? `<span class="flag">⚠ shares a device with other accounts</span>` : ''}
+            ${Number(w.reversals) ? `<span class="flag">⚠ ${w.reversals} reversed task(s)</span>` : ''}</td>
+          <td class="num"><b>${naira(w.amount_kobo)}</b></td>
+          <td><b>${esc(w.account_name)}</b><span class="muted">${esc(w.bank_name)} · ${esc(w.account_number)}</span></td>
+          <td>${esc(w.status)}${w.failure_reason ? `<span class="muted">${esc(w.failure_reason)}</span>` : ''}</td>
+          <td class="actions">${w.status === 'pending'
+            ? `<button class="mini go" data-act="approve" data-id="${w.id}" data-amt="${naira(w.amount_kobo)}">Approve & pay</button><button class="mini bad" data-act="reject" data-id="${w.id}">Reject</button>`
+            : (w.status === 'processing' || w.status === 'approved') ? `<button class="mini" data-act="refresh" data-id="${w.id}">Refresh</button>` : ''}</td>
+        </tr>`).join('') : `<tr><td colspan="6" class="muted">Nothing here.</td></tr>`);
+    });
+    $('wStatus').addEventListener('change', loaders.withdrawals);
+    $('wReload').addEventListener('click', loaders.withdrawals);
+    $('wTable').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-act]'); if (!b) return;
+      const { act, id, amt } = b.dataset;
+      run(async () => {
+        let r;
+        if (act === 'approve') {
+          if (!confirm(`Send ${amt} to this user's bank now?`)) return;
+          b.disabled = true; r = await TP.api(`/api/admin/withdrawals/${id}/approve`, {});
+        } else if (act === 'reject') {
+          const reason = prompt('Reason (the user will see this):'); if (reason === null) return;
+          r = await TP.api(`/api/admin/withdrawals/${id}/reject`, { reason });
+        } else {
+          r = await TP.api(`/api/admin/withdrawals/${id}/refresh`, {});
+        }
+        TP.show(msg, `Withdrawal #${id}: ${r.result}${r.message ? ` (${r.message})` : ''}`, r.result === 'error' ? 'error' : 'ok');
+        loaders.withdrawals();
+      });
+    });
+
+    // ---- users ----
+    loaders.users = () => run(async () => {
+      const { users } = await TP.api(`/api/admin/users?q=${encodeURIComponent($('uSearch').value)}`);
+      $('uTable').innerHTML = `<tr><th>ID</th><th>Email</th><th class="num">Available</th><th class="num">On hold</th><th class="num">Tasks</th><th>Flags</th><th>Status</th><th>Actions</th></tr>`
+        + users.map((u) => `<tr>
+          <td>${u.id}</td><td>${esc(u.email)}<span class="muted">joined ${when(u.created_at)}${u.signup_ip ? ` · ${esc(u.signup_ip)}` : ''}</span></td>
+          <td class="num">${naira(u.available_kobo)}</td><td class="num">${naira(u.pending_kobo)}</td>
+          <td class="num">${u.tasks}</td>
+          <td>${Number(u.users_sharing_device) ? `<span class="flag">⚠ device shared with ${u.users_sharing_device}</span>` : ''}${Number(u.reversals) ? `<span class="flag">⚠ ${u.reversals} reversals</span>` : ''}</td>
+          <td>${esc(u.status)}${u.is_admin ? ' (admin)' : ''}</td>
+          <td class="actions">
+            ${u.status !== 'active' ? `<button class="mini" data-u="${u.id}" data-s="active">Unban</button>` : `<button class="mini bad" data-u="${u.id}" data-s="banned">Ban</button>`}
+            <button class="mini" data-adj="${u.id}">Adjust ₦</button>
+          </td></tr>`).join('');
+    });
+    $('uGo').addEventListener('click', loaders.users);
+    $('uSearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') loaders.users(); });
+    $('uTable').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      run(async () => {
+        if (b.dataset.u) {
+          if (!confirm(`Set user ${b.dataset.u} to "${b.dataset.s}"?`)) return;
+          await TP.api(`/api/admin/users/${b.dataset.u}/status`, { status: b.dataset.s });
+        } else if (b.dataset.adj) {
+          const amt = prompt('Amount in naira. Use minus to remove, e.g. 500 or -200:'); if (!amt) return;
+          const m = String(amt).replace(/[,\s₦]/g, '').match(/^(-?)(\d{1,12})(?:\.(\d{1,2}))?$/);
+          if (!m) return TP.show(msg, 'Invalid amount.');
+          const kobo = (m[1] ? '-' : '') + String(BigInt(m[2]) * 100n + BigInt(((m[3] || '') + '00').slice(0, 2)));
+          const note = prompt('Reason (required, kept in the log):'); if (!note) return;
+          await TP.api(`/api/admin/users/${b.dataset.adj}/adjust`, { amountKobo: kobo, note });
+        }
+        TP.show(msg, 'Done.', 'ok'); loaders.users();
+      });
+    });
+
+    // ---- postbacks ----
+    loaders.postbacks = () => run(async () => {
+      const { postbacks } = await TP.api('/api/admin/postbacks?limit=150');
+      $('pTable').innerHTML = `<tr><th>Time</th><th>Network</th><th>User</th><th>Txn</th><th class="num">USD</th><th>Result</th><th>IP</th></tr>`
+        + postbacks.map((p) => `<tr><td>${when(p.created_at)}</td><td>${esc(p.network)}</td><td>${esc(p.user_id)}</td><td>${esc(p.txn)}</td><td class="num">${esc(p.amount_usd)}</td>
+          <td>${p.signature_ok === false ? '<span class="flag">' : ''}${esc(p.result)}${p.signature_ok === false ? '</span>' : ''}</td><td class="muted">${esc(p.ip)}</td></tr>`).join('');
+    });
+    $('pReload').addEventListener('click', loaders.postbacks);
+
+    // ---- settings ----
+    const labels = {
+      fx_kobo_per_usd: ['Exchange rate (kobo per $1)', 'e.g. 155000 = ₦1,550 per $1. Update when the rate moves.'],
+      min_withdrawal_kobo: ['Minimum withdrawal (kobo)', '100000 = ₦1,000'],
+      referral_bonus_bps: ['Referral bonus (basis points)', '500 = 5% of the friend’s task reward, paid from your share'],
+      referral_bonus_max_days: ['Referral bonus window (days)', 'Bonus only for the friend’s first N days'],
+      withdrawals_enabled: ['Withdrawals enabled', 'true or false: emergency off switch'],
+    };
+    loaders.settings = () => run(async () => {
+      const { settings } = await TP.api('/api/admin/settings');
+      $('setCard').innerHTML = '<strong>Settings</strong>' + settings.filter((s) => labels[s.key]).map((s) => `
+        <label>${esc(labels[s.key][0])}</label>
+        <div class="row"><input data-key="${s.key}" value="${esc(s.value)}"><button class="mini go" data-save="${s.key}">Save</button></div>
+        <p class="note">${esc(labels[s.key][1])}</p>`).join('');
+      const sum = await TP.api('/api/admin/summary?days=1');
+      $('netCard').innerHTML = '<strong>Networks</strong><p class="note">Turning a network off hides it from the Earn page. Its postbacks still credit users for tasks already done.</p>'
+        + sum.networks.map((n) => `<div class="row" style="margin-top:8px"><span style="flex:1">${esc(n.name)}</span>
+          <button class="mini" data-net="${n.slug}" data-on="true">Turn on</button><button class="mini bad" data-net="${n.slug}" data-on="false">Turn off</button></div>`).join('');
+    });
+    $('setCard').addEventListener('click', (e) => {
+      const key = e.target.dataset.save; if (!key) return;
+      const value = document.querySelector(`input[data-key="${key}"]`).value;
+      run(async () => { await TP.api('/api/admin/settings', { key, value }); TP.show(msg, 'Saved.', 'ok'); });
+    });
+    $('netCard').addEventListener('click', (e) => {
+      const slug = e.target.dataset.net; if (!slug) return;
+      run(async () => { await TP.api(`/api/admin/networks/${slug}`, { enabled: e.target.dataset.on === 'true' }); TP.show(msg, 'Saved.', 'ok'); });
+    });
+
+    // ---- activity log ----
+    loaders.log = () => run(async () => {
+      const { actions } = await TP.api('/api/admin/actions?limit=100');
+      $('lTable').innerHTML = `<tr><th>Time</th><th>Admin</th><th>Action</th><th>Target</th><th>Details</th></tr>`
+        + actions.map((a) => `<tr><td>${when(a.created_at)}</td><td>${esc(a.admin)}</td><td>${esc(a.action)}</td><td>${esc(a.target_type)} ${esc(a.target_id)}</td><td class="muted">${esc(JSON.stringify(a.details))}</td></tr>`).join('');
+    });
+
+    (async () => {
+      const me = await TP.me();
+      if (!me) return location.replace('/login.html');
+      if (!me.isAdmin) return location.replace('/dashboard.html');
+      $('app').hidden = false;
+      loaders.overview();
+    })();
+  </script>
+</body>
+</html>

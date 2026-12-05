@@ -31,7 +31,9 @@
     </div>
     <p class="note">New earnings stay on hold for 3 days while the task company checks them, then move to Available.</p>
 
-    <a class="btn" href="#" aria-disabled="true" onclick="return false" style="opacity:.6">Start earning (coming next)</a>
+    <a class="btn" href="/earn.html">Start earning</a>
+    <a class="btn secondary" href="/withdraw.html">Withdraw</a>
+    <a class="btn secondary" id="adminLink" href="/admin.html" hidden>Admin dashboard</a>
 
     <div class="card" style="margin-top:16px">
       <strong>Invite friends</strong>
@@ -43,6 +45,7 @@
     </div>
 
     <p class="foot" id="who"></p>
+    <p class="foot"><a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a></p>
   </div>
 
   <script src="/js/app.js"></script>
@@ -57,6 +60,7 @@
       document.getElementById('pending').textContent = u.balance.pending;
       document.getElementById('reflink').value = `${location.origin}/signup.html?ref=${u.referralCode}`;
       document.getElementById('who').textContent = `Logged in as ${u.email}`;
+      document.getElementById('adminLink').hidden = !u.isAdmin;
       if (u.emailVerificationRequired && !u.emailVerified) {
         document.getElementById('verify').hidden = false;
         document.getElementById('verify-email').textContent = u.email;

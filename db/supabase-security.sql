@@ -24,6 +24,7 @@ ALTER TABLE bank_accounts        ENABLE ROW LEVEL SECURITY;
 ALTER TABLE withdrawals          ENABLE ROW LEVEL SECURITY;
 ALTER TABLE ledger_entries       ENABLE ROW LEVEL SECURITY;
 ALTER TABLE rate_limit_hits      ENABLE ROW LEVEL SECURITY;
+ALTER TABLE admin_actions        ENABLE ROW LEVEL SECURITY;
 
 -- Views ignore Row Level Security unless told otherwise.
 ALTER VIEW user_balances SET (security_invoker = true);

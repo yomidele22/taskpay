@@ -6,7 +6,7 @@
 -- =====================================================================
 BEGIN;
 DROP VIEW  IF EXISTS user_balances;
-DROP TABLE IF EXISTS ledger_entries, withdrawals, bank_accounts,
+DROP TABLE IF EXISTS admin_actions, ledger_entries, withdrawals, bank_accounts,
                      network_transactions, postback_log, networks,
                      app_settings, user_devices, auth_tokens, sessions, users,
                      rate_limit_hits CASCADE;
