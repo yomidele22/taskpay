@@ -31,15 +31,27 @@ app.use('/api', require('./routes/wallet'));
 // Unknown /api address: answer in JSON, not an HTML page.
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
-// Quick check that the app and database are alive: open /health
+// Quick check: open /health. It says what is wrong, WITHOUT showing any secret values.
 app.get('/health', async (req, res) => {
+  const required = ['DATABASE_URL', 'BASE_URL'];
+  const missingSettings = required.filter((k) => !process.env[k]);
+  const report = { ok: false, database: 'not checked', missingSettings, missingTables: [] };
   try {
     await db.query('SELECT 1');
-    res.json({ ok: true });
+    report.database = 'ok';
+    const need = ['users', 'sessions', 'rate_limit_hits', 'ledger_entries', 'withdrawals', 'admin_actions'];
+    const { rows } = await db.query(
+      "SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename = ANY($1::text[])",
+      [`{${need.join(',')}}`]
+    );
+    const have = new Set(rows.map((r) => r.tablename));
+    report.missingTables = need.filter((t) => !have.has(t));
   } catch (err) {
-    console.error('health check failed:', err.message);
-    res.status(500).json({ ok: false, error: 'database unreachable' });
+    // Hide anything that looks like a connection string or password.
+    report.database = `error: ${String(err.message).replace(/postgres(ql)?:\/\/\S+/gi, '[hidden]').slice(0, 200)}`;
   }
+  report.ok = report.database === 'ok' && report.missingTables.length === 0 && missingSettings.length === 0;
+  res.status(report.ok ? 200 : 500).json(report);
 });
 
 // Pages in /public (on Vercel these are served straight from its CDN).

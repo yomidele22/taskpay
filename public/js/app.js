@@ -29,7 +29,7 @@ const TP = {
     let data = {};
     try { data = await res.json(); } catch (e) { /* not JSON */ }
     if (!res.ok) {
-      const err = new Error(data.error || 'Something went wrong. Please try again.');
+      const err = new Error(data.error || `Something went wrong (error ${res.status}). Please try again.`);
       err.status = res.status;
       throw err;
     }

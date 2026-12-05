@@ -2,9 +2,8 @@
 const { Pool } = require('pg');
 const config = require('./config');
 
-if (!config.databaseUrl) {
-  throw new Error('DATABASE_URL is missing. Add it to your .env file (or Vercel Environment Variables).');
-}
+// If DATABASE_URL is missing we still start, so /health can explain the problem.
+const MISSING_URL = 'DATABASE_URL is missing. Add it to your .env file (or Vercel Environment Variables) and redeploy.';
 
 // Encrypted connection settings.
 // Best: set DATABASE_CA_CERT to Supabase's certificate (Supabase dashboard ->
@@ -27,16 +26,20 @@ function cleanUrl(url) {
   return u.toString();
 }
 
-const isLocal = /@(localhost|127\.0\.0\.1)[:/]/.test(config.databaseUrl);
+const isLocal = /@(localhost|127\.0\.0\.1)[:/]/.test(config.databaseUrl || '');
 
 // A "pool" keeps a few connections open and shares them between requests.
 // Kept small because Vercel may run several copies of the app at once.
-const pool = new Pool({
+const pool = config.databaseUrl ? new Pool({
   connectionString: cleanUrl(config.databaseUrl),
   ssl: isLocal ? false : sslSettings(),
   max: Number(process.env.DATABASE_POOL_MAX) || 3,
   idleTimeoutMillis: 10_000,
-});
+}) : {
+  connect: async () => { throw new Error(MISSING_URL); },
+  query: async () => { throw new Error(MISSING_URL); },
+  end: async () => {},
+};
 
 // Runs fn(client) inside a database TRANSACTION:
 // either every query inside succeeds, or none of them are saved.
