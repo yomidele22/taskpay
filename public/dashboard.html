@@ -3,50 +3,57 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashboard · TaskPay</title>
+  <meta name="theme-color" content="#f6f7f2">
+  <title>Home · TaskPay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-  <div class="topbar">
-    <a class="brand" href="/dashboard.html">TaskPay</a>
-    <button id="logout" class="link-btn">Log out</button>
-  </div>
-  <div class="wrap" id="app" hidden>
+  <main class="page with-tabs stack" id="app" hidden>
     <div id="msg" class="msg" role="status"></div>
 
     <div id="verify" class="msg warn" hidden>
-      Please confirm your email. We sent a link to <strong id="verify-email"></strong>.<br>
-      <button id="resend" class="btn small secondary">Resend email</button>
+      Confirm your email to withdraw. We sent a link to <strong id="verify-email"></strong>.
+      <button id="resend" class="btn inline secondary" type="button">Send the link again</button>
     </div>
 
-    <div class="balances">
-      <div class="bal main">
-        <div class="label">Available</div>
-        <div class="amount" id="available">₦0.00</div>
-      </div>
-      <div class="bal">
-        <div class="label">On hold</div>
-        <div class="amount" id="pending">₦0.00</div>
-      </div>
-    </div>
-    <p class="note">New earnings stay on hold for 3 days while the task company checks them, then move to Available.</p>
+    <section class="danfo" aria-label="Your balance">
+      <span class="label">Available to withdraw</span>
+      <span class="money" id="available">₦0.00</span>
+      <span class="hold">On hold: <b id="pending">₦0.00</b>. Unlocks 3 days after each task is confirmed.</span>
+    </section>
 
-    <a class="btn" href="/earn.html">Start earning</a>
-    <a class="btn secondary" href="/withdraw.html">Withdraw</a>
-    <a class="btn secondary" id="adminLink" href="/admin.html" hidden>Admin dashboard</a>
-
-    <div class="card" style="margin-top:16px">
-      <strong>Invite friends</strong>
-      <p class="note" style="margin-top:4px">When a friend you invite completes real tasks in their first 30 days, you earn a small bonus. No payment needed to join, ever.</p>
-      <div class="copyrow" style="margin-top:10px">
-        <input id="reflink" type="text" readonly>
-        <button id="copy" class="btn">Copy</button>
-      </div>
+    <div class="btn-row">
+      <a class="btn" href="/earn.html">Start earning</a>
+      <a class="btn secondary" href="/withdraw.html">Withdraw</a>
     </div>
 
-    <p class="foot" id="who"></p>
-    <p class="foot"><a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a></p>
-  </div>
+    <section class="section">
+      <h2>Invite friends</h2>
+      <p class="small">When a friend you invite completes real tasks in their first 30 days, you get a small bonus from TaskPay. It never comes out of their earnings.</p>
+      <div class="copyrow">
+        <input id="reflink" type="text" readonly aria-label="Your invite link">
+        <button id="copy" class="btn" type="button">Copy</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Tips for earning more</h2>
+      <ul class="rows">
+        <li class="row"><span class="grow"><span class="title">Answer honestly</span><span class="sub">Rushed or random answers get reversed and can close your account.</span></span></li>
+        <li class="row"><span class="grow"><span class="title">Turn off your VPN</span><span class="sub">Tasks and withdrawals are blocked while a VPN is on.</span></span></li>
+        <li class="row"><span class="grow"><span class="title">Didn't qualify? Try another</span><span class="sub">Surveys look for specific people. Screen-outs are normal.</span></span></li>
+      </ul>
+    </section>
+
+    <p class="small" id="who" style="text-align:center;margin-top:28px"></p>
+    <nav class="footer-links" aria-label="Legal" style="margin-top:8px">
+      <a href="/terms.html">Terms</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </main>
 
   <script src="/js/app.js"></script>
   <script>
@@ -55,39 +62,35 @@
     async function load() {
       const u = await TP.me();
       if (!u) return location.replace('/login.html');
+      TP.shell('home', u);
       document.getElementById('app').hidden = false;
       document.getElementById('available').textContent = u.balance.available;
       document.getElementById('pending').textContent = u.balance.pending;
       document.getElementById('reflink').value = `${location.origin}/signup.html?ref=${u.referralCode}`;
       document.getElementById('who').textContent = `Logged in as ${u.email}`;
-      document.getElementById('adminLink').hidden = !u.isAdmin;
       if (u.emailVerificationRequired && !u.emailVerified) {
         document.getElementById('verify').hidden = false;
         document.getElementById('verify-email').textContent = u.email;
       }
-      if (TP.param('verified') === '1') TP.show(msg, 'Email confirmed. Thank you!', 'ok');
-      else if (TP.param('new') === '1') TP.show(msg, 'Welcome to TaskPay! Your account is ready.', 'ok');
+      if (TP.param('verified') === '1') TP.show(msg, 'Email confirmed.', 'ok');
+      else if (TP.param('new') === '1') TP.show(msg, 'Your account is ready. Tap "Start earning" to see your first tasks.', 'ok');
     }
 
     document.getElementById('resend').addEventListener('click', async (e) => {
       TP.busy(e.target, true, 'Sending…');
       try {
         await TP.api('/api/auth/resend-verification', {});
-        TP.show(msg, 'Sent! Check your inbox and spam folder.', 'ok');
+        TP.show(msg, 'Link sent. Check your inbox and spam folder.', 'ok');
       } catch (err) { TP.show(msg, err.message); }
       TP.busy(e.target, false);
     });
 
-    document.getElementById('copy').addEventListener('click', async () => {
+    document.getElementById('copy').addEventListener('click', async (e) => {
       const input = document.getElementById('reflink');
       try { await navigator.clipboard.writeText(input.value); }
-      catch (e) { input.select(); document.execCommand('copy'); }
-      TP.show(msg, 'Invite link copied.', 'ok');
-    });
-
-    document.getElementById('logout').addEventListener('click', async () => {
-      try { await TP.api('/api/auth/logout', {}); } catch (e) { /* ignore */ }
-      location.replace('/login.html');
+      catch (err) { input.select(); document.execCommand('copy'); }
+      e.target.textContent = 'Copied';
+      setTimeout(() => { e.target.textContent = 'Copy'; }, 2000);
     });
 
     load();

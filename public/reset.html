@@ -3,40 +3,44 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
   <title>Choose a new password · TaskPay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-  <div class="topbar"><a class="brand" href="/">TaskPay</a></div>
-  <div class="wrap">
-    <div class="card">
-      <h1>Choose a new password</h1>
-      <p class="sub">You'll be logged out on all devices.</p>
-      <div id="msg" class="msg" role="alert"></div>
-      <form id="form" novalidate>
+  <header class="appbar"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>TaskPay</a></header>
+  <main class="auth">
+    <h1>Choose a new password</h1>
+    <p class="lede">After saving, you'll be logged out on every device.</p>
+    <div id="msg" class="msg" role="alert"></div>
+    <form id="form" novalidate>
+      <div class="field">
         <label for="password">New password</label>
         <div class="pw">
-          <input id="password" type="password" autocomplete="new-password" minlength="8" required>
-          <button type="button">Show</button>
+          <input id="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="pwhint">
+          <button type="button" aria-pressed="false">Show</button>
         </div>
-        <p class="note">At least 8 characters.</p>
-        <button class="btn" type="submit">Save new password</button>
-      </form>
-    </div>
-  </div>
+        <p class="hint" id="pwhint">At least 8 characters.</p>
+      </div>
+      <button class="btn" type="submit">Save new password</button>
+    </form>
+  </main>
 
   <script src="/js/app.js"></script>
   <script>
     TP.wirePasswordToggles();
     const msg = document.getElementById('msg');
     const token = TP.param('token');
-    if (!token) TP.show(msg, 'This link is incomplete. Please open the link from your email again.');
+    if (!token) TP.show(msg, 'This link is incomplete. Open the link from your email again.');
 
     document.getElementById('form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const button = e.target.querySelector('button[type=submit]');
       const password = document.getElementById('password').value;
-      if (password.length < 8) return TP.show(msg, 'Password must be at least 8 characters.');
+      if (password.length < 8) return TP.show(msg, 'Your password needs at least 8 characters.');
       TP.busy(button, true, 'Saving…');
       try {
         await TP.api('/api/auth/reset-password', { token, password });

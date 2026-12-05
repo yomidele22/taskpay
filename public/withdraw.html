@@ -3,78 +3,80 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
   <title>Withdraw · TaskPay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
   <style>
-    select { width: 100%; padding: 12px 14px; font-size: 16px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
-    .acct { background: var(--green-soft); border-radius: 10px; padding: 12px 14px; margin-top: 12px; }
-    .acct b { display: block; }
-    .hist { list-style: none; padding: 0; margin: 0; }
-    .hist li { display: flex; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-    .hist li:last-child { border-bottom: 0; }
-    .hist small { color: var(--muted); display: block; }
-    .pill { font-size: 0.75rem; padding: 2px 8px; border-radius: 99px; white-space: nowrap; align-self: flex-start; }
-    .pill.paid { background: var(--green-soft); color: var(--green-dark); }
-    .pill.pending, .pill.processing, .pill.approved { background: var(--amber-soft); color: #7a5200; }
-    .pill.failed, .pill.rejected { background: var(--red-soft); color: var(--red); }
+    .balance-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); margin-top: 20px; }
+    .balance-line .money { font-size: 1.7rem; }
+    .acct { padding: 14px 16px; border-radius: var(--radius-m); background: var(--forest-tint); }
+    .acct b { display: block; font-size: 1.05rem; }
+    .hist .money { font-size: 1.05rem; }
+    .hist-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 2px; }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <a class="brand" href="/dashboard.html">TaskPay</a>
-    <a href="/dashboard.html" class="link-btn">Dashboard</a>
-  </div>
-  <div class="wrap" id="app" hidden>
+  <main class="page with-tabs" id="app" hidden>
     <h1>Withdraw</h1>
-    <p class="sub">Send your available earnings to your Nigerian bank account. No fees.</p>
-    <div id="msg" class="msg" role="alert"></div>
+    <p class="lede">Send your available earnings to your own Nigerian bank account. No fees.</p>
 
-    <div class="balances">
-      <div class="bal main"><div class="label">Available</div><div class="amount" id="available">₦0.00</div></div>
-      <div class="bal"><div class="label">On hold</div><div class="amount" id="pending">₦0.00</div></div>
+    <div class="balance-line">
+      <span><span class="small">Available</span><br><span class="money" id="available">₦0.00</span></span>
+      <span class="small" style="text-align:right">On hold<br><b id="pending">₦0.00</b></span>
     </div>
+
+    <div id="msg" class="msg" role="alert" style="margin-top:16px"></div>
 
     <!-- Bank account -->
-    <div class="card" style="margin-top:16px">
-      <strong>Bank account</strong>
+    <section class="section">
+      <h2>Your bank account</h2>
       <div id="savedAcct" class="acct" hidden></div>
-      <button id="changeAcct" class="link-btn" hidden style="margin-top:8px">Change bank account</button>
+      <p><button id="changeAcct" class="link-btn" type="button" hidden style="margin-top:10px">Use a different account</button></p>
 
-      <form id="acctForm" hidden novalidate>
-        <label for="bank">Bank</label>
-        <select id="bank"><option value="">Loading banks…</option></select>
-        <label for="acctNo">Account number</label>
-        <input id="acctNo" type="text" inputmode="numeric" maxlength="10" placeholder="10 digits">
-        <div id="preview" class="acct" hidden></div>
-        <button id="lookupBtn" class="btn" type="button">Check account</button>
-        <button id="saveBtn" class="btn" type="submit" hidden>Yes, this is my account. Save</button>
-        <p class="note">The account must be in your own name. One bank account can only be used on one TaskPay account.</p>
+      <form id="acctForm" class="panel" hidden novalidate>
+        <div class="field">
+          <label for="bank">Bank</label>
+          <select id="bank"><option value="">Loading banks…</option></select>
+        </div>
+        <div class="field">
+          <label for="acctNo">Account number</label>
+          <input id="acctNo" type="text" inputmode="numeric" maxlength="10" autocomplete="off" aria-describedby="acctHint">
+          <p class="hint" id="acctHint">10 digits. The account must be in your own name and can only be linked to one TaskPay account.</p>
+        </div>
+        <div id="preview" class="acct" hidden style="margin-top:16px"></div>
+        <button id="lookupBtn" class="btn after-fields" type="button">Check account name</button>
+        <button id="saveBtn" class="btn" type="submit" hidden>Yes, this is me. Save account</button>
       </form>
-    </div>
+    </section>
 
     <!-- Withdraw -->
-    <div class="card">
-      <strong>Request a withdrawal</strong>
-      <form id="wForm" novalidate>
-        <label for="amount">Amount (₦)</label>
-        <input id="amount" type="text" inputmode="decimal" placeholder="e.g. 1500">
-        <p class="note">Minimum <span id="min"></span>. We check every request, usually within 24 hours.</p>
-        <button id="wBtn" class="btn" type="submit">Withdraw</button>
+    <section class="section">
+      <h2>Request a withdrawal</h2>
+      <form id="wForm" class="panel" novalidate>
+        <label for="amount">Amount in naira</label>
+        <input id="amount" type="text" inputmode="decimal" autocomplete="off" aria-describedby="minHint">
+        <div class="chips"><button type="button" class="chip" id="allBtn">Withdraw all</button></div>
+        <p class="hint" id="minHint">Minimum <span id="min"></span>. We review each request, usually within 24 hours.</p>
+        <button id="wBtn" class="btn" type="submit">Request withdrawal</button>
       </form>
-    </div>
+    </section>
 
-    <div class="card">
-      <strong>History</strong>
-      <ul class="hist" id="hist"><li><small>No withdrawals yet.</small></li></ul>
-    </div>
-  </div>
+    <section class="section">
+      <h2>History</h2>
+      <ul class="rows hist" id="hist"><li class="row"><span class="small">No withdrawals yet.</span></li></ul>
+    </section>
+  </main>
 
   <script src="/js/app.js"></script>
   <script>
     const msg = document.getElementById('msg');
     const $ = (id) => document.getElementById(id);
-    const statusText = { pending: 'Waiting for review', approved: 'Approved', processing: 'Sending…', paid: 'Paid', failed: 'Failed: refunded', rejected: 'Rejected: refunded' };
+    const statusText = { pending: 'Waiting for review', approved: 'Approved', processing: 'Sending', paid: 'Paid', failed: 'Failed, money returned', rejected: 'Declined, money returned' };
     let lookedUp = null;
+    let availableKobo = '0';
 
     // "1,500.5" -> "150050" kobo (text, exact). Returns null if invalid.
     function nairaToKobo(text) {
@@ -83,13 +85,14 @@
       const [n, k = ''] = s.split('.');
       return String(BigInt(n) * 100n + BigInt((k + '00').slice(0, 2)));
     }
+    const koboToNaira = (k) => { const v = BigInt(k); return `${v / 100n}${v % 100n ? '.' + String(v % 100n).padStart(2, '0') : ''}`; };
 
     function showAccount(a) {
       const saved = $('savedAcct');
       if (a) {
-        saved.innerHTML = '<b></b><span></span>';
+        saved.innerHTML = '<b></b><span class="small"></span>';
         saved.querySelector('b').textContent = a.account_name;
-        saved.querySelector('span').textContent = `${a.bank_name} · ${a.account_number}`;
+        saved.querySelector('span').textContent = `${a.bank_name}, ${a.account_number}`;
       }
       saved.hidden = !a; $('changeAcct').hidden = !a; $('acctForm').hidden = Boolean(a);
     }
@@ -99,11 +102,12 @@
         const { banks } = await TP.api('/api/banks');
         $('bank').innerHTML = '<option value="">Choose your bank</option>';
         banks.forEach((b) => { const o = document.createElement('option'); o.value = b.code; o.textContent = b.name; $('bank').appendChild(o); });
-      } catch (err) { $('bank').innerHTML = '<option value="">Could not load banks</option>'; TP.show(msg, err.message); }
+      } catch (err) { $('bank').innerHTML = '<option value="">Banks could not load</option>'; TP.show(msg, err.message); }
     }
 
     async function loadWithdrawals() {
       const d = await TP.api('/api/withdrawals');
+      availableKobo = d.availableKobo;
       $('available').textContent = d.available; $('pending').textContent = d.pending; $('min').textContent = d.min;
       if (!d.enabled) TP.show(msg, 'Withdrawals are paused for a short while. Your balance is safe.', 'warn');
       const hist = $('hist');
@@ -111,9 +115,10 @@
         hist.innerHTML = '';
         d.withdrawals.forEach((w) => {
           const li = document.createElement('li');
-          li.innerHTML = '<div><b></b><small></small><small class="why"></small></div><span class="pill"></span>';
-          li.querySelector('b').textContent = w.amount;
-          li.querySelector('small').textContent = `${new Date(w.createdAt).toLocaleDateString('en-NG')} · ${w.bank}`;
+          li.className = 'row';
+          li.innerHTML = '<span class="grow"><span class="hist-top"><span class="money"></span><span class="pill"></span></span><span class="sub when"></span><span class="sub why"></span></span>';
+          li.querySelector('.money').textContent = w.amount;
+          li.querySelector('.when').textContent = `${new Date(w.createdAt).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' })}, ${w.bank}`;
           li.querySelector('.why').textContent = w.note || '';
           const p = li.querySelector('.pill'); p.textContent = statusText[w.status] || w.status; p.classList.add(w.status);
           hist.appendChild(li);
@@ -122,20 +127,20 @@
     }
 
     $('changeAcct').addEventListener('click', () => { showAccount(null); $('acctForm').hidden = false; loadBanks(); });
-
     $('acctNo').addEventListener('input', () => { lookedUp = null; $('preview').hidden = true; $('saveBtn').hidden = true; $('lookupBtn').hidden = false; });
     $('bank').addEventListener('change', () => $('acctNo').dispatchEvent(new Event('input')));
+    $('allBtn').addEventListener('click', () => { $('amount').value = koboToNaira(availableKobo); $('amount').focus(); });
 
     $('lookupBtn').addEventListener('click', async (e) => {
       const bankCode = $('bank').value, accountNumber = $('acctNo').value.trim();
-      if (!bankCode) return TP.show(msg, 'Please choose your bank.');
-      if (!/^\d{10}$/.test(accountNumber)) return TP.show(msg, 'Account number must be 10 digits.');
+      if (!bankCode) return TP.show(msg, 'Choose your bank first.');
+      if (!/^\d{10}$/.test(accountNumber)) return TP.show(msg, 'Account numbers have exactly 10 digits.');
       TP.busy(e.target, true, 'Checking…');
       try {
         lookedUp = await TP.api('/api/bank-account/lookup', { bankCode, accountNumber });
-        $('preview').innerHTML = '<b></b><span></span>';
+        $('preview').innerHTML = '<b></b><span class="small"></span>';
         $('preview').querySelector('b').textContent = lookedUp.accountName;
-        $('preview').querySelector('span').textContent = `${lookedUp.bankName} · ${lookedUp.accountNumber}`;
+        $('preview').querySelector('span').textContent = `${lookedUp.bankName}, ${lookedUp.accountNumber}`;
         $('preview').hidden = false; $('saveBtn').hidden = false; e.target.hidden = true; TP.show(msg, '');
       } catch (err) { TP.show(msg, err.message); }
       TP.busy(e.target, false);
@@ -155,11 +160,11 @@
     $('wForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const amountKobo = nairaToKobo($('amount').value);
-      if (!amountKobo || amountKobo === '0') return TP.show(msg, 'Please enter an amount, e.g. 1500.');
+      if (!amountKobo || amountKobo === '0') return TP.show(msg, 'Enter an amount in naira, for example 1500.');
       const btn = $('wBtn'); TP.busy(btn, true, 'Sending request…');
       try {
         const r = await TP.api('/api/withdrawals', { amountKobo });
-        TP.show(msg, `Request for ${r.withdrawal.amount} received. We'll review it soon.`, 'ok');
+        TP.show(msg, `Withdrawal of ${r.withdrawal.amount} requested. We'll review it soon.`, 'ok');
         $('amount').value = ''; await loadWithdrawals();
       } catch (err) { TP.show(msg, err.message); }
       TP.busy(btn, false);
@@ -168,6 +173,7 @@
     (async () => {
       const me = await TP.me();
       if (!me) return location.replace('/login.html');
+      TP.shell('withdraw', me);
       $('app').hidden = false;
       try {
         const { bankAccount } = await TP.api('/api/bank-account');

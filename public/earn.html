@@ -3,91 +3,85 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
   <title>Earn · TaskPay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
-  <style>
-    .wall { display: flex; gap: 14px; align-items: center; cursor: pointer; text-align: left; width: 100%; font: inherit; color: inherit; }
-    .wall .icon { width: 48px; height: 48px; border-radius: 12px; background: var(--green-soft); display: grid; place-items: center; font-size: 1.5rem; flex: none; }
-    .wall h3 { margin: 0; font-size: 1.05rem; }
-    .wall p { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
-    .wall .by { font-size: 0.75rem; color: var(--muted); }
-    .wall[disabled] { opacity: 0.55; cursor: default; }
-    .soon { font-size: 0.75rem; background: var(--amber-soft); color: #7a5200; padding: 2px 8px; border-radius: 99px; margin-left: 6px; }
-    #frameWrap[hidden] { display: none; }
-    #frameWrap { position: fixed; inset: 0; background: #fff; z-index: 10; display: flex; flex-direction: column; }
-    #frameWrap header { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
-    #frameWrap iframe { flex: 1; width: 100%; border: 0; }
-  </style>
 </head>
 <body>
-  <div class="topbar">
-    <a class="brand" href="/dashboard.html">TaskPay</a>
-    <a href="/dashboard.html" class="link-btn">Dashboard</a>
-  </div>
-  <div class="wrap" id="app" hidden>
+  <main class="page with-tabs" id="app" hidden>
     <h1>Earn</h1>
-    <p class="sub">Pick a task company. Complete tasks honestly: fake or rushed answers get reversed and can close your account.</p>
-    <div id="msg" class="msg" role="status"></div>
-    <div id="walls"></div>
-    <div class="card">
-      <strong>Good to know</strong>
-      <ul class="steps" style="margin:8px 0 0">
-        <li>Earnings appear <b>On hold</b> right after the task company confirms your task (minutes to a few hours).</li>
-        <li>After 3 days they move to <b>Available</b> and you can withdraw.</li>
-        <li>Turn off VPNs. Use your real details. One account per person.</li>
-        <li>If a survey says you don't qualify, that's normal. Try another.</li>
-      </ul>
-    </div>
-  </div>
+    <p class="lede">Choose where to find tasks. Earnings show as "On hold" once the task company confirms them.</p>
+    <div id="msg" class="msg" role="status" style="margin-top:16px"></div>
+    <ul class="rows" id="walls" style="margin-top:20px"></ul>
 
-  <div id="frameWrap" hidden>
+    <section class="section">
+      <h2>Before you start</h2>
+      <ul class="rows">
+        <li class="row"><span class="grow"><span class="title">Use your real details</span><span class="sub">Task companies check answers. Fake details get reversed.</span></span></li>
+        <li class="row"><span class="grow"><span class="title">Finish what you start</span><span class="sub">Rewards only count when the whole task is completed.</span></span></li>
+        <li class="row"><span class="grow"><span class="title">Missing a reward?</span><span class="sub">Some offers take a few hours to confirm. Check back later.</span></span></li>
+      </ul>
+    </section>
+  </main>
+
+  <div id="frameWrap" class="wall-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="frameTitle">
     <header>
-      <button id="close" class="btn small secondary" style="margin:0">← Back</button>
+      <button id="close" class="btn inline secondary" type="button">Back to TaskPay</button>
       <strong id="frameTitle"></strong>
     </header>
-    <iframe id="frame" title="Task wall" allow="clipboard-write"></iframe>
+    <iframe id="frame" title="Tasks" allow="clipboard-write"></iframe>
   </div>
 
   <script src="/js/app.js"></script>
   <script>
-    const icons = { cpx: '📝', adgate: '📱' };
     const msg = document.getElementById('msg');
+    const icons = { cpx: 'survey', adgate: 'phone' };
+    let opener = null;
 
-    function openWall(w) {
+    function openWall(w, button) {
+      opener = button;
       document.getElementById('frameTitle').textContent = w.name;
       document.getElementById('frame').src = w.url;
       document.getElementById('frameWrap').hidden = false;
       document.body.style.overflow = 'hidden';
+      document.getElementById('close').focus();
     }
-    document.getElementById('close').addEventListener('click', () => {
+    function closeWall() {
       document.getElementById('frameWrap').hidden = true;
       document.getElementById('frame').src = 'about:blank';
       document.body.style.overflow = '';
-    });
+      if (opener) opener.focus();
+    }
+    document.getElementById('close').addEventListener('click', closeWall);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('frameWrap').hidden) closeWall(); });
 
     (async () => {
       const me = await TP.me();
       if (!me) return location.replace('/login.html');
+      TP.shell('earn', me);
       document.getElementById('app').hidden = false;
       try {
         const { walls } = await TP.api('/api/offerwalls');
-        const box = document.getElementById('walls');
-        if (!walls.length) TP.show(msg, 'No task companies are available right now. Please check back soon.', 'warn');
+        const list = document.getElementById('walls');
+        if (!walls.length) { list.hidden = true; TP.show(msg, 'No task companies are available right now. Check back soon.', 'warn'); return; }
         walls.forEach((w) => {
+          const li = document.createElement('li');
           const b = document.createElement('button');
-          b.className = 'card wall';
+          b.type = 'button';
+          b.className = 'row';
           b.disabled = !w.ready;
-          b.innerHTML = `<div class="icon"></div><div><h3></h3><p></p><div class="by"></div></div>`;
-          b.querySelector('.icon').textContent = icons[w.slug] || '⭐';
-          b.querySelector('h3').textContent = w.name;
-          if (!w.ready) {
-            const s = document.createElement('span'); s.className = 'soon'; s.textContent = 'Coming soon';
-            b.querySelector('h3').appendChild(s);
-          }
-          b.querySelector('p').textContent = w.blurb;
-          b.querySelector('.by').textContent = `by ${w.by}`;
-          if (w.ready) b.addEventListener('click', () => openWall(w));
-          box.appendChild(b);
+          b.innerHTML = `<span class="icon-tile">${TP.icon(icons[w.slug] || 'earn')}</span>
+            <span class="grow"><span class="title"></span><span class="sub"></span><span class="sub by"></span></span>
+            ${w.ready ? `<span class="chev">${TP.icon('chevron')}</span>` : '<span class="pill soon">Coming soon</span>'}`;
+          b.querySelector('.title').textContent = w.name;
+          b.querySelector('.sub').textContent = w.blurb;
+          b.querySelector('.by').textContent = `From ${w.by}`;
+          if (w.ready) b.addEventListener('click', () => openWall(w, b));
+          li.appendChild(b);
+          list.appendChild(li);
         });
       } catch (err) { TP.show(msg, err.message); }
     })();

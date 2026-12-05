@@ -3,41 +3,44 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
   <title>Create account · TaskPay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-  <div class="topbar"><a class="brand" href="/">TaskPay</a></div>
-  <div class="wrap">
-    <div class="card">
-      <h1>Create your account</h1>
-      <p class="sub">Free to join. No fees, ever.</p>
-      <div id="msg" class="msg" role="alert"></div>
-      <form id="form" novalidate>
+  <header class="appbar"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>TaskPay</a></header>
+  <main class="auth">
+    <h1>Create your account</h1>
+    <p class="lede">Free to join. You'll never be asked to pay.</p>
+    <div id="msg" class="msg" role="alert"></div>
+    <form id="form" novalidate>
+      <div class="field">
         <label for="email">Email</label>
         <input id="email" type="email" autocomplete="email" required>
-
+      </div>
+      <div class="field">
         <label for="password">Password</label>
         <div class="pw">
-          <input id="password" type="password" autocomplete="new-password" minlength="8" required>
-          <button type="button">Show</button>
+          <input id="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="pwhint">
+          <button type="button" aria-pressed="false">Show</button>
         </div>
-        <p class="note">At least 8 characters.</p>
-
-        <label for="ref">Referral code <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
-        <input id="ref" type="text" autocomplete="off" maxlength="12">
-
-        <label class="check">
-          <input id="agree" type="checkbox">
-          <span>I agree to the <a href="/terms.html" target="_blank">Terms</a> and
-            <a href="/privacy.html" target="_blank">Privacy Policy</a>.</span>
-        </label>
-
-        <button class="btn" type="submit">Create account</button>
-      </form>
-    </div>
-    <p class="foot">Already have an account? <a href="/login.html">Log in</a></p>
-  </div>
+        <p class="hint" id="pwhint">At least 8 characters.</p>
+      </div>
+      <div class="field">
+        <label for="ref">Invite code (optional)</label>
+        <input id="ref" type="text" autocomplete="off" maxlength="12" autocapitalize="characters">
+      </div>
+      <label class="check">
+        <input id="agree" type="checkbox">
+        <span>I'm 18 or older and I agree to the <a href="/terms.html" target="_blank">Terms</a> and <a href="/privacy.html" target="_blank">Privacy Policy</a>.</span>
+      </label>
+      <button class="btn" type="submit">Create account</button>
+    </form>
+    <p class="switch">Already have an account? <a href="/login.html">Log in</a></p>
+  </main>
 
   <script src="/js/app.js"></script>
   <script>
@@ -53,9 +56,9 @@
       const button = e.target.querySelector('button[type=submit]');
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
-      if (!email) return TP.show(msg, 'Please enter your email.');
-      if (password.length < 8) return TP.show(msg, 'Password must be at least 8 characters.');
-      if (!document.getElementById('agree').checked) return TP.show(msg, 'Please agree to the Terms and Privacy Policy.');
+      if (!email) return TP.show(msg, 'Enter your email address.');
+      if (password.length < 8) return TP.show(msg, 'Your password needs at least 8 characters.');
+      if (!document.getElementById('agree').checked) return TP.show(msg, 'Tick the box to confirm you are 18+ and agree to the Terms and Privacy Policy.');
 
       TP.busy(button, true, 'Creating account…');
       try {

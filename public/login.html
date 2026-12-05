@@ -3,32 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
   <title>Log in · TaskPay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-  <div class="topbar"><a class="brand" href="/">TaskPay</a></div>
-  <div class="wrap">
-    <div class="card">
-      <h1>Welcome back</h1>
-      <p class="sub">Log in to continue earning.</p>
-      <div id="msg" class="msg" role="alert"></div>
-      <form id="form" novalidate>
+  <header class="appbar"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>TaskPay</a></header>
+  <main class="auth">
+    <h1>Log in</h1>
+    <p class="lede">Welcome back.</p>
+    <div id="msg" class="msg" role="alert"></div>
+    <form id="form" novalidate>
+      <div class="field">
         <label for="email">Email</label>
         <input id="email" type="email" autocomplete="email" required>
-
+      </div>
+      <div class="field">
         <label for="password">Password</label>
         <div class="pw">
           <input id="password" type="password" autocomplete="current-password" required>
-          <button type="button">Show</button>
+          <button type="button" aria-pressed="false">Show</button>
         </div>
-        <p class="note"><a href="/forgot.html">Forgot password?</a></p>
-
-        <button class="btn" type="submit">Log in</button>
-      </form>
-    </div>
-    <p class="foot">New here? <a href="/signup.html">Create a free account</a></p>
-  </div>
+        <p class="hint"><a href="/forgot.html">Forgot your password?</a></p>
+      </div>
+      <button class="btn" type="submit">Log in</button>
+    </form>
+    <p class="switch">New to TaskPay? <a href="/signup.html">Create a free account</a></p>
+  </main>
 
   <script src="/js/app.js"></script>
   <script>
@@ -36,15 +40,15 @@
     TP.me().then((u) => { if (u) location.replace('/dashboard.html'); });
 
     const msg = document.getElementById('msg');
-    if (TP.param('reset') === '1') TP.show(msg, 'Password changed. Please log in with your new password.', 'ok');
-    if (TP.param('verify') === 'failed') TP.show(msg, 'That confirmation link is invalid or expired. Log in and tap "Resend email".', 'warn');
+    if (TP.param('reset') === '1') TP.show(msg, 'Password changed. Log in with your new password.', 'ok');
+    if (TP.param('verify') === 'failed') TP.show(msg, 'That confirmation link has expired or was already used. Log in and tap "Send the link again".', 'warn');
 
     document.getElementById('form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const button = e.target.querySelector('button[type=submit]');
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
-      if (!email || !password) return TP.show(msg, 'Please enter your email and password.');
+      if (!email || !password) return TP.show(msg, 'Enter your email and password.');
 
       TP.busy(button, true, 'Logging in…');
       try {

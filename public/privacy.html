@@ -4,15 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy Policy · TaskPay</title>
+  <meta name="theme-color" content="#f6f7f2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
-  <style>
-    .legal { max-width: 720px; }
-    .legal h2 { font-size: 1.15rem; margin: 28px 0 8px; }
-    .legal p, .legal li { color: #33443a; }
-    .legal table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-    .legal th, .legal td { border: 1px solid var(--line); padding: 8px; text-align: left; vertical-align: top; }
-    mark { background: #fff3b0; padding: 0 3px; }
-  </style>
 </head>
 <body>
 <!--
@@ -20,10 +16,10 @@
   and ask a Nigerian lawyer or a licensed Data Protection Compliance
   Organisation (DPCO) to review this page. This is a starting template.
 -->
-  <div class="topbar"><a class="brand" href="/">TaskPay</a></div>
-  <div class="wrap legal">
+  <header class="appbar"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>TaskPay</a></header>
+  <main class="legal">
     <h1>Privacy Policy</h1>
-    <p class="sub">Last updated: <mark>[DATE]</mark></p>
+    <p class="small">Last updated: <mark>[DATE]</mark></p>
 
     <p>This policy explains what personal data TaskPay collects, why, who we share it with, and your rights under the
       <strong>Nigeria Data Protection Act 2023 (NDPA)</strong> and the NDPC's General Application and Implementation Directive (GAID) 2025.</p>
@@ -87,7 +83,7 @@
     <h2>10. Changes</h2>
     <p>We will post any changes here and update the date above. Important changes will be announced on your dashboard or by email.</p>
 
-    <p class="foot"><a href="/terms.html">Terms</a> · <a href="/">Home</a></p>
-  </div>
+    <nav class="footer-links" aria-label="More"><a href="/terms.html">Terms</a><a href="/">Home</a></nav>
+  </main>
 </body>
 </html>

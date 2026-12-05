@@ -4,44 +4,46 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin · TaskPay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
   <style>
-    .wrap.wide { max-width: 1000px; }
-    .topbar.wide { max-width: 1000px; }
-    .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; }
-    .tabs button { border: 1px solid var(--line); background: #fff; padding: 8px 14px; border-radius: 99px; font: inherit; cursor: pointer; white-space: nowrap; }
-    .tabs button.on { background: var(--green); color: #fff; border-color: var(--green); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .stat { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
-    .stat .label { font-size: 0.78rem; color: var(--muted); }
-    .stat .v { font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .stat.hi { border-color: var(--green); background: var(--green-soft); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: #fff; }
-    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-    th { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
-    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-    .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+    .admin-tabs { display: flex; gap: 6px; overflow-x: auto; margin: 16px 0 20px; padding-bottom: 2px; }
+    .admin-tabs button { border: 1.5px solid var(--line); background: var(--surface); padding: 8px 16px; border-radius: 99px; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; color: var(--ink); }
+    .admin-tabs button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 14px 16px; }
+    .stat .label { font-size: 0.85rem; color: var(--ink-soft); }
+    .stat .v { font-size: 1.35rem; }
+    .stat.hi { background: var(--danfo); border-color: var(--danfo); color: var(--danfo-ink); }
+    .stat.hi .label { color: var(--danfo-ink); }
+    .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+    th { font-size: 0.82rem; font-weight: 650; color: var(--ink-soft); background: var(--paper); }
+    td.num, th.num { text-align: right; }
     td.actions { white-space: nowrap; }
     td.actions button { margin: 0 4px 4px 0; }
-    .mini { padding: 5px 10px; font-size: 0.8rem; border-radius: 8px; border: 1px solid var(--green); background: #fff; color: var(--green); cursor: pointer; }
-    .mini.go { background: var(--green); color: #fff; }
+    .mini { padding: 6px 12px; font: inherit; font-size: 0.85rem; font-weight: 650; border-radius: var(--radius-s); border: 1.5px solid var(--forest); background: var(--surface); color: var(--forest); cursor: pointer; }
+    .mini.go { background: var(--forest); color: #fff; }
     .mini.bad { border-color: var(--red); color: var(--red); }
-    .flag { color: var(--red); font-size: 0.8rem; display: block; }
-    .muted { color: var(--muted); font-size: 0.8rem; }
+    .flag { color: var(--red); font-size: 0.82rem; display: block; }
+    .muted { color: var(--ink-soft); font-size: 0.82rem; }
     td .muted { display: block; }
-    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .row select, .row input { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; }
-    section[hidden] { display: none; }
+    .tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+    .tools select, .tools input { width: auto; min-height: 42px; padding: 8px 12px; }
+    .tools label { margin: 0; }
+    section.tab > h2 { margin: 24px 0 12px; }
+    section.tab .small { margin-top: 10px; }
   </style>
 </head>
 <body>
-  <div class="topbar wide">
-    <a class="brand" href="/admin.html">TaskPay Admin</a>
-    <a href="/dashboard.html" class="link-btn">My dashboard</a>
-  </div>
-  <div class="wrap wide" id="app" hidden>
+  <main class="page wide-page with-tabs" id="app" hidden>
+    <h1>Admin</h1>
     <div id="msg" class="msg" role="status"></div>
-    <div class="tabs" id="tabs">
+    <div class="admin-tabs" id="tabs" role="tablist">
       <button data-tab="overview" class="on">Overview</button>
       <button data-tab="withdrawals">Withdrawals</button>
       <button data-tab="users">Users</button>
@@ -50,48 +52,48 @@
       <button data-tab="log">Activity log</button>
     </div>
 
-    <section id="overview">
-      <div class="row" style="margin-bottom:12px">
+    <section class="tab" id="overview">
+      <div class="tools">
         <label for="period" style="margin:0">Period</label>
         <select id="period"><option value="1">Today (24h)</option><option value="7">7 days</option><option value="30" selected>30 days</option><option value="">All time</option></select>
       </div>
       <div class="grid" id="stats"></div>
-      <h3>By network</h3>
+      <h2>By network</h2>
       <div class="tablewrap"><table id="netTable"></table></div>
-      <p class="note">"Owed to users" is money in users' balances that you must be able to pay. Keep at least that much in your Paystack balance.</p>
+      <p class="small">"Owed to users" is money in users' balances that you must be able to pay. Keep at least that much in your Paystack balance.</p>
     </section>
 
-    <section id="withdrawals" hidden>
-      <div class="row" style="margin-bottom:12px">
+    <section class="tab" id="withdrawals" hidden>
+      <div class="tools">
         <select id="wStatus"><option value="open">Open (to review)</option><option value="paid">Paid</option><option value="failed">Failed</option><option value="rejected">Rejected</option></select>
         <button class="mini" id="wReload">Reload</button>
       </div>
       <div class="tablewrap"><table id="wTable"></table></div>
-      <p class="note">Before approving: check the account name looks real, flags are clear, and the user has real task history. Approve sends money via Paystack immediately.</p>
+      <p class="small">Before approving: check the account name looks real, flags are clear, and the user has real task history. Approve sends money via Paystack immediately.</p>
     </section>
 
-    <section id="users" hidden>
-      <div class="row" style="margin-bottom:12px">
+    <section class="tab" id="users" hidden>
+      <div class="tools">
         <input id="uSearch" placeholder="Search email or user ID">
         <button class="mini go" id="uGo">Search</button>
       </div>
       <div class="tablewrap"><table id="uTable"></table></div>
     </section>
 
-    <section id="postbacks" hidden>
-      <div class="row" style="margin-bottom:12px"><button class="mini" id="pReload">Reload</button></div>
+    <section class="tab" id="postbacks" hidden>
+      <div class="tools"><button class="mini" id="pReload">Reload</button></div>
       <div class="tablewrap"><table id="pTable"></table></div>
     </section>
 
-    <section id="settings" hidden>
-      <div class="card" id="setCard"></div>
-      <div class="card" id="netCard"></div>
+    <section class="tab" id="settings" hidden>
+      <div class="panel" id="setCard"></div>
+      <div class="panel" id="netCard" style="margin-top:16px"></div>
     </section>
 
-    <section id="log" hidden>
+    <section class="tab" id="log" hidden>
       <div class="tablewrap"><table id="lTable"></table></div>
     </section>
-  </div>
+  </main>
 
   <script src="/js/app.js"></script>
   <script>
@@ -110,7 +112,7 @@
     $('tabs').addEventListener('click', (e) => {
       const t = e.target.dataset.tab; if (!t) return;
       document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
-      document.querySelectorAll('section').forEach((s) => { s.hidden = s.id !== t; });
+      document.querySelectorAll('section.tab').forEach((s) => { s.hidden = s.id !== t; });
       TP.show(msg, ''); loaders[t] && loaders[t]();
     });
     async function run(fn) { try { await fn(); } catch (err) { TP.show(msg, err.message); } }
@@ -127,8 +129,8 @@
         ['Owed to users (available)', s.owedToUsers.availableKobo], ['Owed to users (on hold)', s.owedToUsers.onHoldKobo],
       ];
       $('stats').innerHTML = cards.map(([l, v, hi, sub]) =>
-        `<div class="stat${hi ? ' hi' : ''}"><div class="label">${esc(l)}</div><div class="v">${naira(v)}</div>${sub ? `<div class="muted">${esc(sub)}</div>` : ''}</div>`).join('')
-        + `<div class="stat"><div class="label">Users</div><div class="v">${s.users.total}</div><div class="muted">${s.users.newInPeriod} new in period</div></div>`;
+        `<div class="stat${hi ? ' hi' : ''}"><div class="label">${esc(l)}</div><div class="v money">${naira(v)}</div>${sub ? `<div class="muted">${esc(sub)}</div>` : ''}</div>`).join('')
+        + `<div class="stat"><div class="label">Users</div><div class="v money">${s.users.total}</div><div class="muted">${s.users.newInPeriod} new in period</div></div>`;
       $('netTable').innerHTML = `<tr><th>Network</th><th class="num">Tasks</th><th class="num">Reversed</th><th class="num">USD earned</th><th class="num">Earned (₦)</th><th class="num">To users</th><th class="num">Margin</th></tr>`
         + s.networks.map((n) => `<tr><td>${esc(n.name)}</td><td class="num">${n.tasks}</td><td class="num">${n.reversed}</td><td class="num">${usd(n.revenueUsdMicros)}</td><td class="num">${naira(n.grossKobo)}</td><td class="num">${naira(n.userKobo)}</td><td class="num">${naira(n.marginKobo)}</td></tr>`).join('');
     });
@@ -144,7 +146,7 @@
             ${Number(w.shared_device_links) ? `<span class="flag">⚠ shares a device with other accounts</span>` : ''}
             ${Number(w.reversals) ? `<span class="flag">⚠ ${w.reversals} reversed task(s)</span>` : ''}</td>
           <td class="num"><b>${naira(w.amount_kobo)}</b></td>
-          <td><b>${esc(w.account_name)}</b><span class="muted">${esc(w.bank_name)} · ${esc(w.account_number)}</span></td>
+          <td><b>${esc(w.account_name)}</b><span class="muted">${esc(w.bank_name)}, ${esc(w.account_number)}</span></td>
           <td>${esc(w.status)}${w.failure_reason ? `<span class="muted">${esc(w.failure_reason)}</span>` : ''}</td>
           <td class="actions">${w.status === 'pending'
             ? `<button class="mini go" data-act="approve" data-id="${w.id}" data-amt="${naira(w.amount_kobo)}">Approve & pay</button><button class="mini bad" data-act="reject" data-id="${w.id}">Reject</button>`
@@ -177,7 +179,7 @@
       const { users } = await TP.api(`/api/admin/users?q=${encodeURIComponent($('uSearch').value)}`);
       $('uTable').innerHTML = `<tr><th>ID</th><th>Email</th><th class="num">Available</th><th class="num">On hold</th><th class="num">Tasks</th><th>Flags</th><th>Status</th><th>Actions</th></tr>`
         + users.map((u) => `<tr>
-          <td>${u.id}</td><td>${esc(u.email)}<span class="muted">joined ${when(u.created_at)}${u.signup_ip ? ` · ${esc(u.signup_ip)}` : ''}</span></td>
+          <td>${u.id}</td><td>${esc(u.email)}<span class="muted">joined ${when(u.created_at)}${u.signup_ip ? `, IP ${esc(u.signup_ip)}` : ''}</span></td>
           <td class="num">${naira(u.available_kobo)}</td><td class="num">${naira(u.pending_kobo)}</td>
           <td class="num">${u.tasks}</td>
           <td>${Number(u.users_sharing_device) ? `<span class="flag">⚠ device shared with ${u.users_sharing_device}</span>` : ''}${Number(u.reversals) ? `<span class="flag">⚠ ${u.reversals} reversals</span>` : ''}</td>
@@ -226,13 +228,13 @@
     };
     loaders.settings = () => run(async () => {
       const { settings } = await TP.api('/api/admin/settings');
-      $('setCard').innerHTML = '<strong>Settings</strong>' + settings.filter((s) => labels[s.key]).map((s) => `
+      $('setCard').innerHTML = '<h2>Settings</h2>' + settings.filter((s) => labels[s.key]).map((s) => `
         <label>${esc(labels[s.key][0])}</label>
-        <div class="row"><input data-key="${s.key}" value="${esc(s.value)}"><button class="mini go" data-save="${s.key}">Save</button></div>
-        <p class="note">${esc(labels[s.key][1])}</p>`).join('');
+        <div class="tools"><input data-key="${s.key}" value="${esc(s.value)}"><button class="mini go" data-save="${s.key}">Save</button></div>
+        <p class="small">${esc(labels[s.key][1])}</p>`).join('');
       const sum = await TP.api('/api/admin/summary?days=1');
-      $('netCard').innerHTML = '<strong>Networks</strong><p class="note">Turning a network off hides it from the Earn page. Its postbacks still credit users for tasks already done.</p>'
-        + sum.networks.map((n) => `<div class="row" style="margin-top:8px"><span style="flex:1">${esc(n.name)}</span>
+      $('netCard').innerHTML = '<h2>Networks</h2><p class="small">Turning a network off hides it from the Earn page. Its postbacks still credit users for tasks already done.</p>'
+        + sum.networks.map((n) => `<div class="tools" style="margin-top:10px"><span style="flex:1">${esc(n.name)}</span>
           <button class="mini" data-net="${n.slug}" data-on="true">Turn on</button><button class="mini bad" data-net="${n.slug}" data-on="false">Turn off</button></div>`).join('');
     });
     $('setCard').addEventListener('click', (e) => {
@@ -256,6 +258,7 @@
       const me = await TP.me();
       if (!me) return location.replace('/login.html');
       if (!me.isAdmin) return location.replace('/dashboard.html');
+      TP.shell('admin', me, { wide: true });
       $('app').hidden = false;
       loaders.overview();
     })();

@@ -45,8 +45,26 @@ Apply **after** your site is live on Vercel with the Privacy Policy and Terms fi
    Re-check that page before launch in case they change.
 7. **Test:** turn on **Test Mode** in the wall settings (creates an offer that converts immediately), complete it while logged in as yourself, then check Admin → Postbacks.
 
-## 3. Backups (apply in parallel)
-Torox, BitLabs, ayeT-Studios. When one approves you, send me their postback documentation page link and I'll add a `src/networks/<name>.js` file (about 30 lines) like the two above.
+## 3. BitLabs (surveys + games/offers): good backup
+1. Go to **bitlabs.ai** → **Get started / Sign up** and create a **Dashboard** account. Their team usually contacts you after sign-up to help set it up.
+2. In the dashboard, finish your **company/payment details**, then create a new **App** (platform: Web). Name: TaskPay, URL: your live site.
+3. Turn on **Surveys** and, under **Games and Offers**, the Offers tab.
+4. Set your currency to Naira with the same conversion idea as above (≈ 930 per $1).
+5. Copy the **App Token** and the **App Secret** from the app's implementation section. Don't paste them in chat; you'll put them in Vercel.
+6. Send me "BitLabs approved". I'll add `src/networks/bitlabs.js` (their wall is `https://web.bitlabs.ai/?uid=USER_ID&token=APP_TOKEN`) and give you the exact callback URL to paste in their dashboard.
+
+## 4. Torox (formerly OfferToro): offers, apps, games
+1. Go to **torox.io** → choose the **Publisher** sign-up (not "user" or "advertiser").
+2. Add your site as a new **App/Placement** (type: Website), with your live URL and the same currency settings.
+3. Wait for approval, then copy the **App ID** and **Secret Key** from the placement's integration page.
+4. Send me "Torox approved" and I'll add its file and postback URL, like the others.
+
+## Order to apply
+Apply to all four in the same week. You only need **one survey network and one offers network** approved to launch:
+- Surveys: **CPX Research**, or **BitLabs** if CPX says no.
+- Offers: **AdGate Media**, or **Torox** if AdGate says no.
+
+Tip: if one rejects you, ask politely what they need (more content, more traffic, a business email on your own domain) and re-apply later.
 
 ## When something goes wrong
 Admin → **Postbacks** shows every request:

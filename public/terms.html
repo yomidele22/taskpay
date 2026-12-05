@@ -4,22 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Terms of Use · TaskPay</title>
+  <meta name="theme-color" content="#f6f7f2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
-  <style>
-    .legal { max-width: 720px; }
-    .legal h2 { font-size: 1.15rem; margin: 28px 0 8px; }
-    .legal p, .legal li { color: #33443a; }
-    mark { background: #fff3b0; padding: 0 3px; }
-  </style>
 </head>
 <body>
 <!--
   BEFORE LAUNCH: replace every highlighted [PLACEHOLDER] and have a lawyer review.
 -->
-  <div class="topbar"><a class="brand" href="/">TaskPay</a></div>
-  <div class="wrap legal">
+  <header class="appbar"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>TaskPay</a></header>
+  <main class="legal">
     <h1>Terms of Use</h1>
-    <p class="sub">Last updated: <mark>[DATE]</mark></p>
+    <p class="small">Last updated: <mark>[DATE]</mark></p>
 
     <p>These terms are an agreement between you and <mark>[REGISTERED BUSINESS NAME]</mark> (<mark>[RC/BN NUMBER]</mark>), which runs TaskPay.
       By creating an account you agree to them. Please also read our <a href="/privacy.html">Privacy Policy</a>.</p>
@@ -84,7 +82,7 @@
     <h2>11. Law and disputes</h2>
     <p>These terms are governed by the laws of the Federal Republic of Nigeria. Please contact us first at <mark>[SUPPORT EMAIL]</mark>; we'll try to resolve any problem quickly and fairly.</p>
 
-    <p class="foot"><a href="/privacy.html">Privacy Policy</a> · <a href="/">Home</a></p>
-  </div>
+    <nav class="footer-links" aria-label="More"><a href="/privacy.html">Privacy Policy</a><a href="/">Home</a></nav>
+  </main>
 </body>
 </html>

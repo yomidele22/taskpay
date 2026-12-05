@@ -23,6 +23,7 @@ testing tools and are not deployed as a service.
 | `4-add-auth.sql` | Only if you ran an older `1-setup.sql` (adds rate limits) |
 | `5-add-payouts.sql` | Only if you ran an older `1-setup.sql` (adds admin log + withdrawals switch) |
 | `6-make-me-admin.sql` | After signing up: makes your account admin |
+| `7-clear-test-data.sql` | **Deletes all users and money records** but keeps tables and settings. Only before launch |
 
 ## What's in the code
 - `src/services/ledger.js`: every money movement (credit, reversal, balance). Balance = sum of rows.

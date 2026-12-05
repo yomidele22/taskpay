@@ -3,24 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Forgot password · TaskPay</title>
+  <meta name="theme-color" content="#f6f7f2">
+  <title>Reset your password · TaskPay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-  <div class="topbar"><a class="brand" href="/">TaskPay</a></div>
-  <div class="wrap">
-    <div class="card">
-      <h1>Forgot password?</h1>
-      <p class="sub">Enter your email and we'll send you a link to choose a new password.</p>
-      <div id="msg" class="msg" role="alert"></div>
-      <form id="form" novalidate>
+  <header class="appbar"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>TaskPay</a></header>
+  <main class="auth">
+    <h1>Reset your password</h1>
+    <p class="lede">Enter your account email. We'll send a link to choose a new password.</p>
+    <div id="msg" class="msg" role="alert"></div>
+    <form id="form" novalidate>
+      <div class="field">
         <label for="email">Email</label>
         <input id="email" type="email" autocomplete="email" required>
-        <button class="btn" type="submit">Send reset link</button>
-      </form>
-    </div>
-    <p class="foot"><a href="/login.html">Back to log in</a></p>
-  </div>
+      </div>
+      <button class="btn" type="submit">Send reset link</button>
+    </form>
+    <p class="switch"><a href="/login.html">Back to log in</a></p>
+  </main>
 
   <script src="/js/app.js"></script>
   <script>
@@ -29,11 +33,11 @@
       e.preventDefault();
       const button = e.target.querySelector('button[type=submit]');
       const email = document.getElementById('email').value.trim();
-      if (!email) return TP.show(msg, 'Please enter your email.');
+      if (!email) return TP.show(msg, 'Enter your email address.');
       TP.busy(button, true, 'Sending…');
       try {
         const r = await TP.api('/api/auth/forgot-password', { email });
-        TP.show(msg, r.message + ' Check your inbox and spam folder.', 'ok');
+        TP.show(msg, `${r.message} Check your inbox and spam folder.`, 'ok');
       } catch (err) {
         TP.show(msg, err.message);
       }
